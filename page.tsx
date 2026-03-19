@@ -125,7 +125,7 @@ export default function Home() {
         )}
 
         {activeTab === "Input Data" && (
-          <DataPreview txns={txns} stls={stls} />
+          <DataPreview txns={txns} stls={stls} onDataChange={() => {}} />
         )}
       </main>
     </div>

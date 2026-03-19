@@ -7,10 +7,10 @@ import {
   type Transaction, type Settlement,
   type Exception, type ReasonCode,
 } from "@/lib/reconciliation";
-import { SummaryCards }    from "@/components/SummaryCards";
-import { ExceptionTable }  from "@/components/ExceptionTable";
-import { BreakdownChart }  from "@/components/BreakdownChart";
-import { DataPreview }     from "@/components/DataPreview";
+import { SummaryCards } from "@/components/SummaryCards";
+import { ExceptionTable } from "@/components/ExceptionTable";
+import { BreakdownChart } from "@/components/BreakdownChart";
+import { DataPreview } from "@/components/DataPreview";
 import { exportCSV, exportPDF } from "@/lib/export";
 import { FinancialImpactPanel } from "@/components/FinancialImpactPanel";
 import { calcFinancialSummary } from "@/lib/reconciliation";
@@ -21,8 +21,8 @@ type Tab = (typeof TABS)[number];
 const DEFAULT_FLAGS = { crossMonth: true, rounding: true, duplicate: true, orphanRefund: true };
 
 export default function Home() {
-  const [activeTab,   setActiveTab]   = useState<Tab>("Dashboard");
-  const [filterCode,  setFilterCode]  = useState<ReasonCode | "ALL">("ALL");
+  const [activeTab, setActiveTab] = useState<Tab>("Dashboard");
+  const [filterCode, setFilterCode] = useState<ReasonCode | "ALL">("ALL");
 
   // Lifted data state — shared between Input Data tab and reports
   const [txns, setTxns] = useState<Transaction[]>(() =>
@@ -34,8 +34,8 @@ export default function Home() {
   });
 
   const exceptions = useMemo(() => reconcile(txns, stls), [txns, stls]);
-  const summary      = useMemo(() => buildSummary(txns, stls, exceptions), [txns, stls, exceptions]);
-  const finSummary   = useMemo(() => calcFinancialSummary(exceptions), [exceptions]);
+  const summary = useMemo(() => buildSummary(txns, stls, exceptions), [txns, stls, exceptions]);
+  const finSummary = useMemo(() => calcFinancialSummary(exceptions), [exceptions]);
 
   const filtered: Exception[] =
     filterCode === "ALL" ? exceptions : exceptions.filter((e) => e.reason_code === filterCode);
@@ -65,7 +65,7 @@ export default function Home() {
             ↓ CSV
           </button>
           <button
-            onClick={() => exportPDF(txns, stls, exceptions, summary, finSummary)}
+            onClick={() => exportPDF(txns, stls, exceptions, summary)}
             className="text-sm bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1.5 rounded-md transition"
           >
             ↓ PDF
@@ -79,11 +79,10 @@ export default function Home() {
           <button
             key={t}
             onClick={() => setActiveTab(t)}
-            className={`px-4 py-2.5 text-sm font-medium border-b-2 transition ${
-              activeTab === t
+            className={`px-4 py-2.5 text-sm font-medium border-b-2 transition ${activeTab === t
                 ? "border-indigo-500 text-indigo-400"
                 : "border-transparent text-gray-400 hover:text-white"
-            }`}
+              }`}
           >
             {t}
             {t === "Exceptions" && exceptions.length > 0 && (
@@ -116,11 +115,10 @@ export default function Home() {
               <span className="text-sm text-gray-400">Filter:</span>
               <button
                 onClick={() => setFilterCode("ALL")}
-                className={`text-xs px-3 py-1 rounded-full border transition ${
-                  filterCode === "ALL"
+                className={`text-xs px-3 py-1 rounded-full border transition ${filterCode === "ALL"
                     ? "bg-indigo-600 border-indigo-500 text-white"
                     : "border-gray-600 text-gray-400 hover:border-gray-400"
-                }`}
+                  }`}
               >
                 All ({exceptions.length})
               </button>
@@ -128,11 +126,10 @@ export default function Home() {
                 <button
                   key={c}
                   onClick={() => setFilterCode(c)}
-                  className={`text-xs px-3 py-1 rounded-full border transition ${
-                    filterCode === c
+                  className={`text-xs px-3 py-1 rounded-full border transition ${filterCode === c
                       ? "bg-indigo-600 border-indigo-500 text-white"
                       : "border-gray-600 text-gray-400 hover:border-gray-400"
-                  }`}
+                    }`}
                 >
                   {c} ({summary.breakdown[c]})
                 </button>
